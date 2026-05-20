@@ -41,9 +41,9 @@
     }
 
     .app {
-      width: min(1180px, calc(100vw - 32px));
+      width: min(980px, calc(100vw - 32px));
       margin: 0 auto;
-      padding: 24px 0 34px;
+      padding: 20px 0 28px;
     }
 
     .topbar {
@@ -75,10 +75,7 @@
     }
 
     .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(320px, .75fr);
-      gap: 16px;
-      align-items: start;
+      display: block;
     }
 
     .panel {
@@ -93,8 +90,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 54px;
-      padding: 14px 16px;
+      min-height: 48px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       background: #f8fafc;
     }
@@ -107,13 +104,13 @@
 
     .converter {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 260px;
-      min-height: 420px;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      min-height: 0;
     }
 
     .field {
       min-width: 0;
-      padding: 16px;
+      padding: 12px;
       border-right: 1px solid var(--border);
     }
 
@@ -159,7 +156,7 @@
     }
 
     textarea {
-      min-height: 310px;
+      min-height: 220px;
       resize: vertical;
       padding: 14px;
       font-family: Consolas, Monaco, "Courier New", monospace;
@@ -183,7 +180,7 @@
     .root-box {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       background: #fbfcff;
       border-right: 0;
     }
@@ -235,8 +232,8 @@
     }
 
     .result-card {
-      margin-top: 14px;
-      padding: 12px;
+      margin-top: 10px;
+      padding: 10px;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: #ffffff;
@@ -276,13 +273,39 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 14px 16px;
+      padding: 12px 16px;
       border-top: 1px solid var(--border);
       background: #ffffff;
     }
 
     .calculator {
-      padding: 16px;
+      padding: 14px;
+    }
+
+    .calc-modal {
+      display: none;
+      position: fixed;
+      z-index: 30;
+      top: 72px;
+      right: 24px;
+      width: min(420px, calc(100vw - 32px));
+      box-shadow: 0 18px 44px rgba(23, 32, 51, 0.18);
+    }
+
+    .calc-modal.active {
+      display: block;
+    }
+
+    .calc-close {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
     }
 
     .calc-display {
