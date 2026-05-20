@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REM 转换计算器</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --border: #dbe3ef;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --code-bg: #111827;
+      --code-text: #e5eefb;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .summary {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .back-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, .75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(23, 32, 51, 0.08);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 54px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .converter {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      min-height: 420px;
+    }
+
+    .field {
+      min-width: 0;
+      padding: 16px;
+      border-right: 1px solid var(--border);
+    }
+
+    .field:last-child {
+      border-right: 0;
+    }
+
+    .result-field {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--border);
+      border-right: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #26344f;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      background: #ffffff;
+      color: var(--text);
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    textarea:focus,
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+    }
+
+    textarea {
+      min-height: 310px;
+      resize: vertical;
+      padding: 14px;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 15px;
+      line-height: 1.65;
+      background: var(--code-bg);
+      color: var(--code-text);
+    }
+
+    textarea::placeholder {
+      color: #93a4bd;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      height: 42px;
+      padding: 0 12px;
+      font-size: 16px;
+    }
+
+    .root-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #fbfcff;
+      border-right: 0;
+    }
+
+    .quick-roots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+
+    .btn:hover {
+      border-color: #9fb0c8;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .result-card {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .ratio-card {
+      margin-top: 0;
+    }
+
+    .ratio-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .ratio-list strong {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .result-value {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      word-break: break-all;
+    }
+
+    .result-label {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .calculator {
+      padding: 16px;
+    }
+
+    .calc-display {
+      margin-bottom: 12px;
+    }
+
+    .calc-result {
+      min-height: 34px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fbfcff;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .key {
+      min-height: 46px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 800;
+      transition: background .16s ease, border-color .16s ease;
+    }
+
+    .key:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .key-op {
+      color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .key-eq {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .calc-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .converter {
+        grid-template-columns: 1fr;
+      }
+
+      .field {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .field:last-child {
+        border-bottom: 0;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100vw - 20px, 720px);
+        padding-top: 14px;
+      }
+
+      .topbar {
+        display: block;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 10px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .panel-header,
+      .calculator,
+      .field,
+      .actions {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      textarea {
+        min-height: 230px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div>
+        <h1>REM 转换计算器</h1>
+        <p class="summary">输入 px 和根字体大小，自动换算 rem；右侧提供基础计算器。</p>
+      </div>
+      <a class="back-link" href="../主页面.html">返回主页面</a>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">PX 转 REM</h2>
+        </div>
+
+        <div class="converter">
+          <div class="field">
+            <label for="pxInput">固定 px 单位</label>
+            <textarea id="pxInput" spellcheck="false" placeholder="例如：&#10;16px&#10;24px&#10;width: 750px;"></textarea>
+            <div class="hint">支持单个数值、多个数值、带 px 的 CSS 片段。</div>
+          </div>
+
+          <div class="field root-box">
+            <div>
+              <label for="rootSize">根字体大小</label>
+              <input id="rootSize" type="number" min="0.01" step="0.001" value="172.536">
+              <div class="hint">单位：px</div>
+            </div>
+
+            <div>
+              <label for="decimalPlaces">小数位数</label>
+              <select id="decimalPlaces">
+                <option value="0">0 位</option>
+                <option value="1">1 位</option>
+                <option value="2">2 位</option>
+                <option value="3">3 位</option>
+                <option value="4" selected>4 位</option>
+                <option value="5">5 位</option>
+                <option value="6">6 位</option>
+                <option value="8">8 位</option>
+              </select>
+              <div class="hint">仅影响 rem 换算结果。</div>
+            </div>
+
+            <div class="result-card ratio-card">
+              <label>转换比例</label>
+              <div class="hint">输入：设计分辨率 : 该分辨率下根字体</div>
+              <div class="quick-roots">
+                <input id="designWidth" type="number" min="1" step="0.01" value="1920" aria-label="设计分辨率">
+                <input id="designRoot" type="number" min="0.01" step="0.001" value="199.68" aria-label="设计根字体">
+              </div>
+              <div class="hint">当前浏览器实际根字体</div>
+              <input id="actualRoot" type="number" min="0.01" step="0.001" value="172.536">
+              <div class="ratio-list">
+                <div>设计 1rem：<strong id="designOneRem">199.68px</strong></div>
+                <div>当前 1rem：<strong id="actualOneRem">172.536px</strong></div>
+                <div>当前等效宽度：<strong id="actualWidth">1659px</strong></div>
+                <div>设计 1rem 按当前根字体换算：<strong id="designRemInActual">1.1573rem</strong></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-success" type="button" id="useActualRoot">填入当前根字体</button>
+              </div>
+            </div>
+
+            <div class="result-card">
+              <div class="result-value" id="mainResult">0rem</div>
+              <div class="result-label">首个 px 的换算结果</div>
+            </div>
+          </div>
+
+          <div class="field result-field">
+            <label for="remOutput">换算结果</label>
+            <textarea id="remOutput" spellcheck="false" readonly></textarea>
+            <div class="hint" id="convertInfo">等待输入。</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="copyResult">复制结果</button>
+          <button class="btn" type="button" id="swapToPx">用计算器结果填入 px</button>
+          <button class="btn btn-danger" type="button" id="clearAll">清空</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">计算器</h2>
+        </div>
+
+        <div class="calculator">
+          <div class="calc-display">
+            <label for="calcInput">表达式</label>
+            <input id="calcInput" type="text" inputmode="decimal" placeholder="例如：750 / 16">
+            <div class="calc-result" id="calcResult">0</div>
+          </div>
+
+          <div class="keys" id="keys">
+            <button class="key" type="button" data-key="7">7</button>
+            <button class="key" type="button" data-key="8">8</button>
+            <button class="key" type="button" data-key="9">9</button>
+            <button class="key key-op" type="button" data-key="/">÷</button>
+            <button class="key" type="button" data-key="4">4</button>
+            <button class="key" type="button" data-key="5">5</button>
+            <button class="key" type="button" data-key="6">6</button>
+            <button class="key key-op" type="button" data-key="*">×</button>
+            <button class="key" type="button" data-key="1">1</button>
+            <button class="key" type="button" data-key="2">2</button>
+            <button class="key" type="button" data-key="3">3</button>
+            <button class="key key-op" type="button" data-key="-">−</button>
+            <button class="key" type="button" data-key="0">0</button>
+            <button class="key" type="button" data-key=".">.</button>
+            <button class="key key-op" type="button" data-key="%">%</button>
+            <button class="key key-op" type="button" data-key="+">+</button>
+            <button class="key key-op" type="button" data-key="(">(</button>
+            <button class="key key-op" type="button" data-key=")">)</button>
+            <button class="key key-op" type="button" data-action="back">⌫</button>
+            <button class="key key-eq" type="button" data-action="equal">=</button>
+          </div>
+
+          <div class="calc-actions">
+            <button class="btn" type="button" id="clearCalc">清空</button>
+            <button class="btn btn-success" type="button" id="useAsRoot">填入根字体</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="message" id="messageBox"></div>
+  </main>
+
+  <script>
+    const pxInput = document.getElementById("pxInput");
+    const rootSize = document.getElementById("rootSize");
+    const decimalPlaces = document.getElementById("decimalPlaces");
+    const remOutput = document.getElementById("remOutput");
+    const mainResult = document.getElementById("mainResult");
+    const convertInfo = document.getElementById("convertInfo");
+    const messageBox = document.getElementById("messageBox");
+    const calcInput = document.getElementById("calcInput");
+    const calcResult = document.getElementById("calcResult");
+    const designWidth = document.getElementById("designWidth");
+    const designRoot = document.getElementById("designRoot");
+    const actualRoot = document.getElementById("actualRoot");
+    const designOneRem = document.getElementById("designOneRem");
+    const actualOneRem = document.getElementById("actualOneRem");
+    const actualWidth = document.getElementById("actualWidth");
+    const designRemInActual = document.getElementById("designRemInActual");
+
+    let lastCalcValue = 0;
+
+    function trimNumber(value, maxDigits = 6) {
+      if (!Number.isFinite(value)) return "";
+      return Number(value.toFixed(maxDigits)).toString();
+    }
+
+    function getDecimalPlaces() {
+      const value = Number(decimalPlaces.value);
+      return Number.isInteger(value) && value >= 0 ? value : 4;
+    }
+
+    function formatRemValue(value) {
+      return trimNumber(value, getDecimalPlaces());
+    }
+
+    function getRootValue() {
+      const value = Number(rootSize.value);
+      return Number.isFinite(value) && value > 0 ? value : null;
+    }
+
+    function getPositiveInputValue(input) {
+      const value = Number(input.value);
+      return Number.isFinite(value) && value > 0 ? value : null;
+    }
+
+    function updateRatio() {
+      const width = getPositiveInputValue(designWidth);
+      const root = getPositiveInputValue(designRoot);
+      const currentRoot = getPositiveInputValue(actualRoot);
+
+      if (!width || !root) {
+        designOneRem.textContent = "-";
+        actualOneRem.textContent = "-";
+        actualWidth.textContent = "-";
+        designRemInActual.textContent = "-";
+        return;
+      }
+
+      const ratio = root / width;
+      designOneRem.textContent = `${trimNumber(root, 6)}px`;
+
+      if (!currentRoot) {
+        actualOneRem.textContent = "-";
+        actualWidth.textContent = "-";
+        designRemInActual.textContent = "-";
+        return;
+      }
+
+      actualOneRem.textContent = `${trimNumber(currentRoot, 6)}px`;
+      actualWidth.textContent = `${trimNumber(currentRoot / ratio, 3)}px`;
+      designRemInActual.textContent = `${formatRemValue(root / currentRoot)}rem`;
+    }
+
+    function convertPxToRem() {
+      const root = getRootValue();
+      const source = pxInput.value;
+      const digits = getDecimalPlaces();
+
+      if (!root) {
+        remOutput.value = "";
+        mainResult.textContent = "-";
+        convertInfo.textContent = "根字体大小必须大于 0。";
+        setMessage("根字体大小必须大于 0。", true);
+        return;
+      }
+
+      const matches = [...source.matchAll(/-?\d*\.?\d+px\b|-?\d*\.?\d+/gi)];
+      const converted = source.replace(/(-?\d*\.?\d+)px\b/gi, (_, px) => `${formatRemValue(Number(px) / root)}rem`);
+
+      if (!source.trim()) {
+        remOutput.value = "";
+        mainResult.textContent = "0rem";
+        convertInfo.textContent = "等待输入。";
+        setMessage("");
+        return;
+      }
+
+      if (/px\b/i.test(source)) {
+        remOutput.value = converted;
+      } else {
+        remOutput.value = matches.map((match) => `${formatRemValue(Number(match[0]) / root)}rem`).join("\n");
+      }
+
+      const firstValue = matches.length ? Number(matches[0][0].replace(/px$/i, "")) : NaN;
+      mainResult.textContent = Number.isFinite(firstValue) ? `${formatRemValue(firstValue / root)}rem` : "-";
+      convertInfo.textContent = matches.length ? `已换算 ${matches.length} 个数值，根字体 ${trimNumber(root)}px，保留 ${digits} 位小数。` : "没有识别到可换算的数值。";
+      setMessage("");
+    }
+
+    function evaluateExpression(expression) {
+      const normalized = expression
+        .replace(/[×xX]/g, "*")
+        .replace(/[÷]/g, "/")
+        .replace(/％/g, "%")
+        .trim();
+
+      if (!normalized) return 0;
+      if (!/^[\d+\-*/%.()\s]+$/.test(normalized)) {
+        throw new Error("表达式只能包含数字和 + - * / % ( )。");
+      }
+
+      const value = Function(`"use strict"; return (${normalized});`)();
+      if (!Number.isFinite(value)) {
+        throw new Error("计算结果无效。");
+      }
+      return value;
+    }
+
+    function updateCalculator() {
+      try {
+        lastCalcValue = evaluateExpression(calcInput.value);
+        calcResult.textContent = trimNumber(lastCalcValue, 10);
+        setMessage("");
+      } catch (error) {
+        calcResult.textContent = "表达式错误";
+        setMessage(error.message, true);
+      }
+    }
+
+    function setMessage(text, isError = false) {
+      messageBox.textContent = text;
+      messageBox.classList.toggle("error", isError);
+    }
+
+    async function copyConverted() {
+      if (!remOutput.value) {
+        setMessage("没有可复制的换算结果。", true);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(remOutput.value);
+      } catch (error) {
+        remOutput.focus();
+        remOutput.select();
+        document.execCommand("copy");
+      }
+
+      alert("结果已复制。");
+    }
+
+    pxInput.addEventListener("input", convertPxToRem);
+    rootSize.addEventListener("input", () => {
+      actualRoot.value = rootSize.value;
+      convertPxToRem();
+      updateRatio();
+    });
+    decimalPlaces.addEventListener("change", () => {
+      convertPxToRem();
+      updateRatio();
+    });
+    [designWidth, designRoot].forEach((input) => input.addEventListener("input", updateRatio));
+    actualRoot.addEventListener("input", () => {
+      const currentRoot = getPositiveInputValue(actualRoot);
+      if (currentRoot) {
+        rootSize.value = trimNumber(currentRoot, 6);
+      }
+      updateRatio();
+      convertPxToRem();
+    });
+    calcInput.addEventListener("input", updateCalculator);
+
+
+    document.getElementById("keys").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      if (button.dataset.key) {
+        calcInput.value += button.dataset.key;
+        updateCalculator();
+        calcInput.focus();
+        return;
+      }
+
+      if (button.dataset.action === "back") {
+        calcInput.value = calcInput.value.slice(0, -1);
+        updateCalculator();
+        calcInput.focus();
+        return;
+      }
+
+      if (button.dataset.action === "equal") {
+        updateCalculator();
+        calcInput.value = trimNumber(lastCalcValue, 10);
+        calcInput.focus();
+      }
+    });
+
+    document.getElementById("clearCalc").addEventListener("click", () => {
+      calcInput.value = "";
+      lastCalcValue = 0;
+      calcResult.textContent = "0";
+      setMessage("");
+    });
+
+    document.getElementById("useAsRoot").addEventListener("click", () => {
+      if (!Number.isFinite(lastCalcValue) || lastCalcValue <= 0) {
+        setMessage("计算器结果必须大于 0，才能作为根字体。", true);
+        return;
+      }
+      rootSize.value = trimNumber(lastCalcValue, 10);
+      actualRoot.value = rootSize.value;
+      convertPxToRem();
+      updateRatio();
+    });
+
+    document.getElementById("useActualRoot").addEventListener("click", () => {
+      const currentRoot = getPositiveInputValue(actualRoot);
+      if (!currentRoot) {
+        setMessage("当前根字体必须大于 0。", true);
+        return;
+      }
+      rootSize.value = trimNumber(currentRoot, 6);
+      convertPxToRem();
+      updateRatio();
+    });
+
+    document.getElementById("swapToPx").addEventListener("click", () => {
+      if (!Number.isFinite(lastCalcValue)) {
+        setMessage("没有可用的计算器结果。", true);
+        return;
+      }
+      pxInput.value = `${trimNumber(lastCalcValue, 10)}px`;
+      convertPxToRem();
+    });
+
+    document.getElementById("copyResult").addEventListener("click", copyConverted);
+    document.getElementById("clearAll").addEventListener("click", () => {
+      pxInput.value = "";
+      remOutput.value = "";
+      rootSize.value = "172.536";
+      decimalPlaces.value = "4";
+      designWidth.value = "1920";
+      designRoot.value = "199.68";
+      actualRoot.value = "172.536";
+      calcInput.value = "";
+      calcResult.textContent = "0";
+      mainResult.textContent = "0rem";
+      convertInfo.textContent = "等待输入。";
+      lastCalcValue = 0;
+      setMessage("");
+      updateRatio();
+    });
+
+    updateRatio();
+    convertPxToRem();
+  </script>
+</body>
+
+</html>

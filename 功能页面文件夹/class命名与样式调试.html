@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>栏目 Class 命名与样式调试</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --text: #172033;
+      --muted: #64748b;
+      --border: #dbe3ef;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --code-bg: #111827;
+      --code-text: #e5eefb;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1280px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .summary {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .back-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      height: 38px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tab.active {
+      color: #ffffff;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, .9fr) minmax(0, 1.1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(23, 32, 51, 0.08);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 54px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-soft);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #26344f;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      background: #ffffff;
+      color: var(--text);
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    input,
+    select {
+      height: 40px;
+      padding: 0 10px;
+    }
+
+    textarea {
+      min-height: 240px;
+      resize: vertical;
+      padding: 12px;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      background: var(--code-bg);
+      color: var(--code-text);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+    }
+
+    .hint {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      color: #ffffff;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-success {
+      color: #ffffff;
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .output-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .code-output {
+      min-height: 180px;
+    }
+
+    .catalog {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .catalog-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      background: #fbfcff;
+      cursor: pointer;
+    }
+
+    .catalog-item:hover {
+      border-color: var(--primary);
+    }
+
+    .catalog-name {
+      font-weight: 800;
+    }
+
+    .catalog-class {
+      margin-top: 4px;
+      color: var(--primary);
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, .85fr) minmax(0, 1.15fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .control-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 72px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      height: 30px;
+      padding: 0;
+    }
+
+    .preview-area {
+      min-height: 380px;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background:
+        linear-gradient(45deg, rgba(148, 163, 184, .16) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, .16) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, .16) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, .16) 75%);
+      background-size: 22px 22px;
+      background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+    }
+
+    .shadow-card {
+      width: min(280px, 70vw);
+      aspect-ratio: 1.35;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #26344f;
+      font-weight: 800;
+      border: 1px solid rgba(15, 23, 42, .06);
+    }
+
+    .gradient-box {
+      width: min(520px, 100%);
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, .12);
+    }
+
+    .inline-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    @media (max-width: 920px) {
+      .grid,
+      .style-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100vw - 20px, 720px);
+        padding-top: 14px;
+      }
+
+      .topbar {
+        display: block;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 10px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .form-grid,
+      .catalog,
+      .inline-options {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-header,
+      .panel-body {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      textarea {
+        min-height: 190px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div>
+        <h1>栏目 Class 命名与样式调试</h1>
+        <p class="summary">生成常用栏目命名、HTML/CSS 结构，并调试阴影和渐变参数。</p>
+      </div>
+      <a class="back-link" href="../主页面.html">返回主页面</a>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" type="button" data-view="namingView">栏目命名</button>
+      <button class="tab" type="button" data-view="shadowView">阴影生成</button>
+      <button class="tab" type="button" data-view="gradientView">渐变调试</button>
+    </div>
+
+    <section class="view active" id="namingView">
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">命名生成</h2>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field">
+                <label for="columnName">栏目名称</label>
+                <input id="columnName" type="text" value="新闻中心" placeholder="例如：新闻中心">
+              </div>
+              <div class="field">
+                <label for="baseClass">英文基名</label>
+                <input id="baseClass" type="text" placeholder="自动生成，可手动覆盖">
+              </div>
+              <div class="field">
+                <label for="sceneType">页面场景</label>
+                <select id="sceneType">
+                  <option value="section">首页栏目模块</option>
+                  <option value="list">列表页</option>
+                  <option value="detail">详情页</option>
+                  <option value="nav">二级导航</option>
+                  <option value="menu">菜单导航栏</option>
+                  <option value="breadcrumb">面包屑</option>
+                  <option value="pagination">分页器</option>
+                  <option value="tabs">Tab 切换</option>
+                  <option value="card">卡片列表</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="prefix">项目前缀</label>
+                <input id="prefix" type="text" placeholder="例如：ir、home、page">
+              </div>
+            </div>
+
+            <div class="hint">点击常用栏目会自动填入名称和英文基名。</div>
+            <div class="chips" id="quickColumns"></div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="generateNaming">生成命名</button>
+              <button class="btn" type="button" id="clearNaming">清空</button>
+            </div>
+
+            <div class="catalog" id="catalog"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">输出</h2>
+          </div>
+          <div class="panel-body output-stack">
+            <div>
+              <label for="classOutput">Class 清单</label>
+              <textarea class="code-output" id="classOutput" readonly></textarea>
+            </div>
+            <div>
+              <label for="htmlOutput">HTML 结构</label>
+              <textarea class="code-output" id="htmlOutput" readonly></textarea>
+            </div>
+            <div>
+              <label for="cssOutput">CSS 基础结构</label>
+              <textarea class="code-output" id="cssOutput" readonly></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-success" type="button" data-copy="classOutput">复制 Class</button>
+              <button class="btn btn-success" type="button" data-copy="htmlOutput">复制 HTML</button>
+              <button class="btn btn-success" type="button" data-copy="cssOutput">复制 CSS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="shadowView">
+      <div class="style-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">阴影参数</h2>
+          </div>
+          <div class="panel-body control-list">
+            <div class="field">
+              <label for="shadowColor">阴影颜色</label>
+              <input id="shadowColor" type="color" value="#172033">
+            </div>
+            <div class="field">
+              <label for="shadowOpacity">透明度</label>
+              <div class="range-row">
+                <input id="shadowOpacity" type="range" min="0" max="1" step="0.01" value="0.18">
+                <input id="shadowOpacityValue" type="number" min="0" max="1" step="0.01" value="0.18">
+              </div>
+            </div>
+            <div class="field">
+              <label for="shadowX">X 偏移</label>
+              <div class="range-row">
+                <input id="shadowX" type="range" min="-80" max="80" step="1" value="0">
+                <input id="shadowXValue" type="number" value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="shadowY">Y 偏移</label>
+              <div class="range-row">
+                <input id="shadowY" type="range" min="-80" max="80" step="1" value="14">
+                <input id="shadowYValue" type="number" value="14">
+              </div>
+            </div>
+            <div class="field">
+              <label for="shadowBlur">模糊</label>
+              <div class="range-row">
+                <input id="shadowBlur" type="range" min="0" max="140" step="1" value="36">
+                <input id="shadowBlurValue" type="number" min="0" value="36">
+              </div>
+            </div>
+            <div class="field">
+              <label for="shadowSpread">扩散</label>
+              <div class="range-row">
+                <input id="shadowSpread" type="range" min="-80" max="80" step="1" value="0">
+                <input id="shadowSpreadValue" type="number" value="0">
+              </div>
+            </div>
+            <label><input id="shadowInset" type="checkbox"> 内阴影 inset</label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">预览与 CSS</h2>
+          </div>
+          <div class="panel-body output-stack">
+            <div class="preview-area">
+              <div class="shadow-card" id="shadowPreview">Shadow</div>
+            </div>
+            <textarea class="code-output" id="shadowCss" readonly></textarea>
+            <div class="btn-row">
+              <button class="btn btn-success" type="button" data-copy="shadowCss">复制阴影 CSS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="gradientView">
+      <div class="style-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">渐变参数</h2>
+          </div>
+          <div class="panel-body control-list">
+            <div class="inline-options">
+              <div class="field">
+                <label for="gradientType">类型</label>
+                <select id="gradientType">
+                  <option value="linear">linear-gradient</option>
+                  <option value="radial">radial-gradient</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="gradientAngle">角度</label>
+                <input id="gradientAngle" type="number" value="135">
+              </div>
+            </div>
+            <div class="inline-options">
+              <div class="field">
+                <label for="gradientColorA">颜色 A</label>
+                <input id="gradientColorA" type="color" value="#2563eb">
+              </div>
+              <div class="field">
+                <label for="gradientStopA">位置 A</label>
+                <input id="gradientStopA" type="number" min="0" max="100" value="0">
+              </div>
+            </div>
+            <div class="inline-options">
+              <div class="field">
+                <label for="gradientColorB">颜色 B</label>
+                <input id="gradientColorB" type="color" value="#14b8a6">
+              </div>
+              <div class="field">
+                <label for="gradientStopB">位置 B</label>
+                <input id="gradientStopB" type="number" min="0" max="100" value="100">
+              </div>
+            </div>
+            <div class="field">
+              <label for="gradientImageSize">预览高度</label>
+              <div class="range-row">
+                <input id="gradientImageSize" type="range" min="120" max="520" step="10" value="280">
+                <input id="gradientImageSizeValue" type="number" min="120" max="520" value="280">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">预览与 CSS</h2>
+          </div>
+          <div class="panel-body output-stack">
+            <div class="preview-area">
+              <div class="gradient-box" id="gradientPreview"></div>
+            </div>
+            <textarea class="code-output" id="gradientCss" readonly></textarea>
+            <div class="btn-row">
+              <button class="btn btn-success" type="button" data-copy="gradientCss">复制渐变 CSS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="message" id="messageBox"></div>
+  </main>
+
+  <script>
+    const commonColumns = [
+      ["菜单导航栏", "menu-nav", "menu"], ["顶部导航", "site-nav", "menu"], ["主导航", "main-nav", "menu"],
+      ["二级导航", "sub-nav", "nav"], ["侧边菜单", "side-menu", "menu"], ["面包屑", "breadcrumb", "breadcrumb"],
+      ["分页器", "pagination", "pagination"], ["Tab 切换", "tabs", "tabs"], ["栏目 Tab", "section-tabs", "tabs"],
+      ["公司简介", "company-profile", "section"], ["关于我们", "about-us", "section"], ["新闻中心", "news-center", "section"],
+      ["公司新闻", "company-news", "list"], ["行业资讯", "industry-news", "list"], ["产品中心", "product-center", "section"],
+      ["产品与服务", "products-services", "section"], ["解决方案", "solutions", "section"], ["案例展示", "case-studies", "card"],
+      ["企业文化", "corporate-culture", "section"], ["荣誉资质", "honors", "section"], ["发展历程", "history", "section"],
+      ["联系我们", "contact-us", "section"], ["投资者关系", "investor-relations", "section"], ["公司公告", "announcements", "list"],
+      ["公司报告", "reports", "list"], ["年度报告", "annual-report", "list"], ["社会责任", "social-responsibility", "section"]
+    ];
+
+    const columnName = document.getElementById("columnName");
+    const baseClass = document.getElementById("baseClass");
+    const sceneType = document.getElementById("sceneType");
+    const prefix = document.getElementById("prefix");
+    const classOutput = document.getElementById("classOutput");
+    const htmlOutput = document.getElementById("htmlOutput");
+    const cssOutput = document.getElementById("cssOutput");
+    const messageBox = document.getElementById("messageBox");
+
+    function slugify(value) {
+      const found = commonColumns.find(([name]) => name === value.trim());
+      if (found) return found[1];
+
+      return value
+        .trim()
+        .replace(/([a-z])([A-Z])/g, "$1-$2")
+        .replace(/[^a-zA-Z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .toLowerCase();
+    }
+
+    function getBlockName() {
+      const raw = baseClass.value.trim() || slugify(columnName.value);
+      const cleanedPrefix = prefix.value.trim().replace(/[^a-zA-Z0-9-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+      const cleanedRaw = raw || "section";
+      return cleanedPrefix ? `${cleanedPrefix}-${cleanedRaw}` : cleanedRaw;
+    }
+
+    function partClass(block, part) {
+      return part.startsWith("is-") ? part : `${block}__${part}`;
+    }
+
+    function getParts(scene, block) {
+      const base = ["section", "inner", "header", "title", "subtitle", "body", "more"];
+      const componentMap = {
+        nav: ["nav-list", "nav-item", "nav-link", "is-active"],
+        menu: ["menu-list", "menu-item", "menu-link", "submenu", "submenu-item", "submenu-link", "is-active"],
+        breadcrumb: ["breadcrumb-list", "breadcrumb-item", "breadcrumb-link", "breadcrumb-current", "separator"],
+        pagination: ["pagination-list", "pagination-item", "pagination-link", "pagination-prev", "pagination-next", "is-active", "is-disabled"],
+        tabs: ["tabs-nav", "tabs-tab", "tabs-content", "tabs-panel", "is-active"]
+      };
+      const map = {
+        section: ["list", "item", "link", "image", "content", "date"],
+        list: ["filter", "list", "item", "link", "date", "pagination"],
+        detail: ["crumb", "title", "meta", "content", "pager", "share"],
+        card: ["grid", "card", "card-image", "card-body", "card-title", "card-desc"]
+      };
+
+      if (componentMap[scene]) {
+        return [...new Set(componentMap[scene])].map((part) => partClass(block, part));
+      }
+
+      return [...new Set([...base, ...(map[scene] || map.section)])].map((part) => partClass(block, part));
+    }
+
+    function generateNaming() {
+      if (!columnName.value.trim() && !baseClass.value.trim()) {
+        setMessage("请先输入栏目名称或英文基名。", true);
+        return;
+      }
+
+      const block = getBlockName();
+      const parts = getParts(sceneType.value, block);
+      const classes = [block, `${block}--compact`, `${block}--dark`, ...parts];
+
+      classOutput.value = classes.map((item) => `.${item}`).join("\n");
+      htmlOutput.value = buildHtml(block);
+      cssOutput.value = buildCss(block, parts);
+      setMessage("命名已生成。");
+    }
+
+    function buildHtml(block) {
+      const title = columnName.value.trim() || "栏目标题";
+
+      if (sceneType.value === "menu") {
+        return `<nav class="${block}" aria-label="主导航">\n  <ul class="${block}__menu-list">\n    <li class="${block}__menu-item is-active"><a class="${block}__menu-link" href="#">首页</a></li>\n    <li class="${block}__menu-item">\n      <a class="${block}__menu-link" href="#">${title}</a>\n      <ul class="${block}__submenu">\n        <li class="${block}__submenu-item"><a class="${block}__submenu-link" href="#">二级菜单</a></li>\n      </ul>\n    </li>\n  </ul>\n</nav>`;
+      }
+
+      if (sceneType.value === "nav") {
+        return `<nav class="${block}">\n  <ul class="${block}__nav-list">\n    <li class="${block}__nav-item is-active"><a class="${block}__nav-link" href="#">${title}</a></li>\n    <li class="${block}__nav-item"><a class="${block}__nav-link" href="#">栏目二</a></li>\n  </ul>\n</nav>`;
+      }
+
+      if (sceneType.value === "breadcrumb") {
+        return `<nav class="${block}" aria-label="面包屑">\n  <ol class="${block}__breadcrumb-list">\n    <li class="${block}__breadcrumb-item"><a class="${block}__breadcrumb-link" href="#">首页</a></li>\n    <li class="${block}__breadcrumb-item"><span class="${block}__separator">/</span><a class="${block}__breadcrumb-link" href="#">栏目</a></li>\n    <li class="${block}__breadcrumb-item"><span class="${block}__separator">/</span><span class="${block}__breadcrumb-current">${title}</span></li>\n  </ol>\n</nav>`;
+      }
+
+      if (sceneType.value === "pagination") {
+        return `<nav class="${block}" aria-label="分页">\n  <ul class="${block}__pagination-list">\n    <li class="${block}__pagination-item is-disabled"><a class="${block}__pagination-prev" href="#">上一页</a></li>\n    <li class="${block}__pagination-item is-active"><a class="${block}__pagination-link" href="#">1</a></li>\n    <li class="${block}__pagination-item"><a class="${block}__pagination-link" href="#">2</a></li>\n    <li class="${block}__pagination-item"><a class="${block}__pagination-next" href="#">下一页</a></li>\n  </ul>\n</nav>`;
+      }
+
+      if (sceneType.value === "tabs") {
+        return `<div class="${block}">\n  <div class="${block}__tabs-nav" role="tablist">\n    <button class="${block}__tabs-tab is-active" type="button" role="tab">年度报告</button>\n    <button class="${block}__tabs-tab" type="button" role="tab">季度报告</button>\n  </div>\n  <div class="${block}__tabs-content">\n    <div class="${block}__tabs-panel is-active" role="tabpanel">${title}</div>\n  </div>\n</div>`;
+      }
+
+      if (sceneType.value === "detail") {
+        return `<article class="${block}">\n  <div class="${block}__inner">\n    <div class="${block}__crumb">首页 / ${title}</div>\n    <h1 class="${block}__title">${title}</h1>\n    <div class="${block}__meta">2026-05-20</div>\n    <div class="${block}__content"></div>\n  </div>\n</article>`;
+      }
+
+      return `<section class="${block}">\n  <div class="${block}__inner">\n    <header class="${block}__header">\n      <h2 class="${block}__title">${title}</h2>\n      <a class="${block}__more" href="#">查看更多</a>\n    </header>\n    <div class="${block}__list">\n      <a class="${block}__item" href="#">\n        <div class="${block}__content">\n          <h3 class="${block}__subtitle">列表标题</h3>\n          <time class="${block}__date">2026-05-20</time>\n        </div>\n      </a>\n    </div>\n  </div>\n</section>`;
+    }
+
+    function buildCss(block, parts) {
+      const selector = (className) => className.startsWith("is-") ? `.${block} .${className}` : `.${className}`;
+
+      return [`.${block} {`,
+        `  padding: 64px 0;`,
+        `}`,
+        ``,
+        ...parts.map((item) => `${selector(item)} {\n}`).join("\n\n").split("\n"),
+        ``,
+        `@media (max-width: 768px) {`,
+        `  .${block} {`,
+        `    padding: 40px 0;`,
+        `  }`,
+        `}`].join("\n");
+    }
+
+    function renderCatalog() {
+      document.getElementById("quickColumns").innerHTML = commonColumns
+        .slice(0, 12)
+        .map(([name, cls, scene]) => `<button class="chip" type="button" data-name="${name}" data-class="${cls}" data-scene="${scene || "section"}">${name}</button>`)
+        .join("");
+
+      document.getElementById("catalog").innerHTML = commonColumns
+        .map(([name, cls, scene]) => `<div class="catalog-item" data-name="${name}" data-class="${cls}" data-scene="${scene || "section"}">
+          <div class="catalog-name">${name}</div>
+          <div class="catalog-class">.${cls}</div>
+        </div>`)
+        .join("");
+    }
+
+    function setColumnFromDataset(target) {
+      columnName.value = target.dataset.name;
+      baseClass.value = target.dataset.class;
+      if (target.dataset.scene) {
+        sceneType.value = target.dataset.scene;
+      }
+      generateNaming();
+    }
+
+    function hexToRgba(hex, opacity) {
+      const clean = hex.replace("#", "");
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+    }
+
+    function bindRange(id) {
+      const range = document.getElementById(id);
+      const number = document.getElementById(`${id}Value`);
+      const sync = (source, target) => {
+        target.value = source.value;
+        updateShadow();
+        updateGradient();
+      };
+      range.addEventListener("input", () => sync(range, number));
+      number.addEventListener("input", () => sync(number, range));
+    }
+
+    function updateShadow() {
+      const x = Number(document.getElementById("shadowX").value);
+      const y = Number(document.getElementById("shadowY").value);
+      const blur = Number(document.getElementById("shadowBlur").value);
+      const spread = Number(document.getElementById("shadowSpread").value);
+      const opacity = Number(document.getElementById("shadowOpacity").value);
+      const color = hexToRgba(document.getElementById("shadowColor").value, opacity);
+      const inset = document.getElementById("shadowInset").checked ? " inset" : "";
+      const shadow = `${x}px ${y}px ${blur}px ${spread}px ${color}${inset}`;
+
+      document.getElementById("shadowPreview").style.boxShadow = shadow;
+      document.getElementById("shadowCss").value = `box-shadow: ${shadow};`;
+    }
+
+    function updateGradient() {
+      const type = document.getElementById("gradientType").value;
+      const angle = Number(document.getElementById("gradientAngle").value) || 0;
+      const colorA = document.getElementById("gradientColorA").value;
+      const colorB = document.getElementById("gradientColorB").value;
+      const stopA = Math.max(0, Math.min(100, Number(document.getElementById("gradientStopA").value) || 0));
+      const stopB = Math.max(0, Math.min(100, Number(document.getElementById("gradientStopB").value) || 100));
+      const height = Number(document.getElementById("gradientImageSize").value);
+      const css = type === "linear"
+        ? `linear-gradient(${angle}deg, ${colorA} ${stopA}%, ${colorB} ${stopB}%)`
+        : `radial-gradient(circle, ${colorA} ${stopA}%, ${colorB} ${stopB}%)`;
+
+      const preview = document.getElementById("gradientPreview");
+      preview.style.background = css;
+      preview.style.height = `${height}px`;
+      document.getElementById("gradientCss").value = `background: ${css};`;
+    }
+
+    function setMessage(text, isError = false) {
+      messageBox.textContent = text;
+      messageBox.classList.toggle("error", isError);
+    }
+
+    async function copyById(id) {
+      const el = document.getElementById(id);
+      if (!el || !el.value) {
+        setMessage("没有可复制的内容。", true);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(el.value);
+      } catch (error) {
+        el.focus();
+        el.select();
+        document.execCommand("copy");
+      }
+
+      alert("已复制。");
+    }
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.view).classList.add("active");
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      const quick = event.target.closest("[data-name][data-class]");
+      if (quick) setColumnFromDataset(quick);
+
+      const copyButton = event.target.closest("[data-copy]");
+      if (copyButton) copyById(copyButton.dataset.copy);
+    });
+
+    document.getElementById("generateNaming").addEventListener("click", generateNaming);
+    document.getElementById("clearNaming").addEventListener("click", () => {
+      columnName.value = "";
+      baseClass.value = "";
+      prefix.value = "";
+      classOutput.value = "";
+      htmlOutput.value = "";
+      cssOutput.value = "";
+      setMessage("");
+    });
+
+    [columnName, baseClass, sceneType, prefix].forEach((el) => el.addEventListener("input", generateNaming));
+    ["shadowColor", "shadowInset"].forEach((id) => document.getElementById(id).addEventListener("input", updateShadow));
+    ["shadowOpacity", "shadowX", "shadowY", "shadowBlur", "shadowSpread", "gradientImageSize"].forEach(bindRange);
+    ["gradientType", "gradientAngle", "gradientColorA", "gradientColorB", "gradientStopA", "gradientStopB"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateGradient);
+    });
+
+    renderCatalog();
+    generateNaming();
+    updateShadow();
+    updateGradient();
+  </script>
+</body>
+
+</html>
